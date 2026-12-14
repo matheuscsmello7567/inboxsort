@@ -1,0 +1,10 @@
+From: Billing <billing@cloud.example.com>
+To: voce@example.org
+Subject: Invoice INV-0042 is available
+Date: Mon, 14 Dec 2026 09:00:00 -0300
+Message-ID: <03-invoice@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Hi, your invoice for November is ready. Amount due: USD 12.00, due Dec 30.

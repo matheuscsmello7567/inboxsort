@@ -31,3 +31,9 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# inboxsort output and real mail (never commit real e-mail)
+/report/
+/demo-report/
+/mail-private/
+*.mbox.real

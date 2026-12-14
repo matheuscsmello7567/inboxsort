@@ -1,0 +1,63 @@
+[project]
+name = "inboxsort"
+version = "0.1.0"
+description = "Sorts e-mail files (.eml, mbox) by category and priority, measures its own accuracy, and can suggest a reply. Offline rules by default, an optional LLM behind a port. Treats every message as hostile input. No runtime dependencies."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+# Standard library only: email, mailbox, html.parser, urllib, json, secrets.
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/matheuscsmello7567/inboxsort"
+Repository = "https://github.com/matheuscsmello7567/inboxsort"
+Issues = "https://github.com/matheuscsmello7567/inboxsort/issues"
+
+[project.scripts]
+inboxsort = "inboxsort.cli:main"
+
+[build-system]
+requires = ["hatchling==1.33.0"] # pinned: the build backend runs code at build time
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=6",
+    "mypy>=1.13",
+    "ruff>=0.17",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "-q",
+    "--strict-markers",
+    "--cov=inboxsort",
+    "--cov-report=term-missing",
+    "--cov-fail-under=100",
+]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+
+[tool.mypy]
+strict = true
+files = ["src", "tests", "scripts"]
+
+[tool.ruff]
+line-length = 99
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "PT", "N", "C4", "PL"]
+ignore = ["PLR2004"]
+
+[tool.ruff.lint.per-file-ignores]
+# S105/S106: fake keys are test data.
+"tests/**" = ["S101", "S105", "S106", "PLR0913", "PLR0917"]

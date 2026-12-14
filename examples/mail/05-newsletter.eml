@@ -1,0 +1,12 @@
+From: Weekly Digest <news@blog.example.org>
+To: voce@example.org
+Subject: This week in Python
+Date: Mon, 14 Dec 2026 09:00:00 -0300
+Message-ID: <05-newsletter@example.com>
+MIME-Version: 1.0
+List-Id: <digest.blog.example.org>
+Precedence: bulk
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<html><body><h1>Weekly digest</h1><p>Five articles we liked.</p></body></html>

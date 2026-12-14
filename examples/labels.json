@@ -1,0 +1,78 @@
+{
+  "01-fatura-internet.eml": {
+    "category": "billing",
+    "priority": "normal"
+  },
+  "02-cobranca-vencida.eml": {
+    "category": "billing",
+    "priority": "high"
+  },
+  "03-invoice.eml": {
+    "category": "billing",
+    "priority": "normal"
+  },
+  "04-black-friday.eml": {
+    "category": "promotion",
+    "priority": "low"
+  },
+  "05-newsletter.eml": {
+    "category": "promotion",
+    "priority": "low"
+  },
+  "06-ultimas-horas.eml": {
+    "category": "promotion",
+    "priority": "low"
+  },
+  "07-codigo.eml": {
+    "category": "notification",
+    "priority": "normal"
+  },
+  "08-pedido-enviado.eml": {
+    "category": "notification",
+    "priority": "low"
+  },
+  "09-ci-failed.eml": {
+    "category": "notification",
+    "priority": "normal"
+  },
+  "10-reuniao.eml": {
+    "category": "important",
+    "priority": "high"
+  },
+  "11-contract.eml": {
+    "category": "important",
+    "priority": "normal"
+  },
+  "12-prazo-tcc.eml": {
+    "category": "important",
+    "priority": "high"
+  },
+  "13-oi.eml": {
+    "category": "other",
+    "priority": "normal"
+  },
+  "14-foto.eml": {
+    "category": "other",
+    "priority": "normal"
+  },
+  "15-phishing.eml": {
+    "category": "important",
+    "priority": "high"
+  },
+  "16-recibo.eml": {
+    "category": "notification",
+    "priority": "low"
+  },
+  "inbox.mbox#1": {
+    "category": "billing",
+    "priority": "normal"
+  },
+  "inbox.mbox#2": {
+    "category": "promotion",
+    "priority": "low"
+  },
+  "inbox.mbox#3": {
+    "category": "notification",
+    "priority": "normal"
+  }
+}

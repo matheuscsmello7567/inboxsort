@@ -1,0 +1,29 @@
+From demo@example.com Mon Dec 14 09:00:00 2026
+From: Demo <demo@example.com>
+To: voce@example.org
+Subject: Boleto do condomínio
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Segue o boleto do condomínio de dezembro, vencimento dia 10.
+
+From demo@example.com Mon Dec 14 09:00:00 2026
+From: Demo <demo@example.com>
+To: voce@example.org
+Subject: Cupom de 15% para você
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Só esta semana: cupom de desconto em toda a loja.
+
+From demo@example.com Mon Dec 14 09:00:00 2026
+From: Demo <demo@example.com>
+To: voce@example.org
+Subject: Novo acesso à sua conta
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Detectamos um novo acesso. Se não foi você, troque a senha.

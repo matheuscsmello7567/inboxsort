@@ -1,0 +1,10 @@
+From: Provedor Exemplo <cobranca@provedor.example.com>
+To: voce@example.org
+Subject: Sua fatura de dezembro chegou
+Date: Mon, 14 Dec 2026 09:00:00 -0300
+Message-ID: <01-fatura-internet@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Olá! A fatura de dezembro no valor de R$ 99,90 vence dia 20/12. O boleto está no app.
