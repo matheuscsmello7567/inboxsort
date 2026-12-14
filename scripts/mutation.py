@@ -42,6 +42,13 @@ MUTATIONS = [
         "if False:",
     ),
     Mutation(
+        "M47",
+        "nesting deeper than the stdlib parser crashes the run",
+        "mime.py",
+        "except RecursionError:",
+        "except ZeroDivisionError:",
+    ),
+    Mutation(
         "M2",
         "part count not capped",
         "mime.py",

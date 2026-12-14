@@ -19,6 +19,7 @@ import re
 from email import message_from_bytes
 from email.header import decode_header, make_header
 from email.message import Message
+from email.parser import BytesHeaderParser
 from email.policy import compat32
 from email.utils import parseaddr
 from html.parser import HTMLParser
@@ -88,7 +89,14 @@ def parse_message(raw: bytes, message_id: str, limits: Limits = DEFAULT_LIMITS) 
     if len(raw) > limits.max_message_bytes:
         raw = raw[: limits.max_message_bytes]
         state.flag("truncated")
-    message = message_from_bytes(raw, policy=compat32)
+    try:
+        message = message_from_bytes(raw, policy=compat32)
+    except RecursionError:
+        # The stdlib parser recurses once per nesting level, before _walk can cap it:
+        # keep the headers, drop the body.
+        message = BytesHeaderParser(policy=compat32).parsebytes(raw)
+        message.set_payload("")
+        state.flag("too-deep")
     name, address = parseaddr(_header(message, "from", state))
     subject = _header(message, "subject", state)
     present = {key.lower() for key in message}

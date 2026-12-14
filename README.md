@@ -80,7 +80,7 @@ Mail is personal data and hostile input. The sender controls every byte of a mes
 
 | Threat | Defense |
 |---|---|
-| Huge or deeply nested message (memory, CPU) | Caps on message size (10 MiB, read up to the cap only), parts (100), depth (8), attachments (50), links (50), header length and body text. The `compat32` policy is used, so the modern header parser and its quadratic worst cases never run. |
+| Huge or deeply nested message (memory, CPU) | Caps on message size (10 MiB, read up to the cap only), parts (100), depth (8; nesting deep enough to overflow the stdlib parser keeps the headers only), attachments (50), links (50), header length and body text. The `compat32` policy is used, so the modern header parser and its quadratic worst cases never run. |
 | Header injection (`=?utf-8?q?...=0D=0ABcc:...?=`) | Decoded headers lose CR, LF and control characters; an encoded CR/LF is flagged `header-injection`. |
 | Bad or malicious charset (unknown, or `zlib_codec`-style bytes codecs) | Looked up first; anything that is not a text encoding falls back to UTF-8 with replacement, flagged `bad-charset`. Invalid bytes become U+FFFD. |
 | HTML and attachments | HTML becomes plain text (scripts and styles dropped) and is never rendered. Attachments are metadata only: never decoded, extracted, saved or run. Names lose paths and control characters. |

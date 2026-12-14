@@ -241,3 +241,21 @@ def test_charset_with_a_null_byte_is_a_bad_charset_not_a_crash() -> None:
     email = parse_message(message, "m")
     assert "bad-charset" in email.defects
     assert "hello" in email.text
+
+
+def _deep_boundaries(depth: int) -> bytes:
+    head = "".join(
+        f'Content-Type: multipart/mixed; boundary="b{n}"\r\n\r\n--b{n}\r\n' for n in range(depth)
+    )
+    tail = "".join(f"\r\n--b{n}--" for n in reversed(range(depth)))
+    return ("Subject: deep\r\n" + head + "Content-Type: text/plain\r\n\r\nx" + tail).encode()
+
+
+def test_nesting_that_overflows_the_stdlib_parser_is_not_a_crash() -> None:
+    for message in (
+        _deep_boundaries(3000),
+        ("Subject: deep\r\n" + "Content-Type: message/rfc822\r\n\r\n" * 3000 + "x").encode(),
+    ):
+        email = parse_message(message, "m")
+        assert email.subject == "deep"
+        assert "too-deep" in email.defects
