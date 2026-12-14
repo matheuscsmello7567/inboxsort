@@ -267,3 +267,10 @@ def test_settings_defaults() -> None:
         LlmSettings.for_provider("openai", model=None, base_url=None)
     with pytest.raises(ValueError, match="provider"):
         LlmSettings.for_provider("other", model="m", base_url=None)
+
+
+def test_prompt_redacts_before_it_cuts() -> None:
+    filler = ("https://a.example.com/" + "p" * 1900 + " ") * 4
+    text = "x " + filler + "y" * 295 + " joao.silva@example.com tail"  # raw cut at 8000
+    prompt = build_prompt(_email(text=text), NONCE, replies=False)
+    assert "joao" not in prompt.user
