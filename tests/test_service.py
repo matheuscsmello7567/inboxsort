@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import pytest
+
+from inboxsort import service
 from inboxsort.limits import Limits
 from inboxsort.rules import RulesClassifier
 from inboxsort.service import MAX_SUBJECT_CHARS, sort_messages
@@ -21,3 +24,17 @@ def test_replies_only_when_asked() -> None:
     items = [("a.eml", raw(subject="Fatura", body="Segue a fatura."))]
     result = sort_messages(items, RulesClassifier(), Limits(), replies=True)[0]
     assert result.classification.reply is not None
+
+
+def test_a_message_the_parser_cannot_handle_does_not_stop_the_others(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def boom(raw: bytes, message_id: str, limits: Limits) -> object:
+        raise RuntimeError("unforeseen parser bug")
+
+    monkeypatch.setattr(service, "parse_message", boom)
+    results = sort_messages(
+        [("a.eml", raw()), ("b.eml", raw())], RulesClassifier(), Limits(), replies=False
+    )
+    assert [r.id for r in results] == ["a.eml", "b.eml"]
+    assert "parse-error" in results[0].classification.flags

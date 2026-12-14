@@ -56,6 +56,20 @@ MUTATIONS = [
         "parser.feed(_decode(part, state))",
     ),
     Mutation(
+        "M49",
+        "one unparseable message stops the whole run",
+        "service.py",
+        "        except Exception:\n            email = Email(",
+        "        except ZeroDivisionError:\n            email = Email(",
+    ),
+    Mutation(
+        "M50",
+        "charsets that refuse replace (idna, undefined) crash the parser",
+        "mime.py",
+        'part.set_param("charset", "utf-8")  # UTF-8 with "replace" cannot fail',
+        "raise",
+    ),
+    Mutation(
         "M2",
         "part count not capped",
         "mime.py",
