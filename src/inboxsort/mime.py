@@ -193,7 +193,7 @@ def _decode(part: Message, state: _State) -> str:
     try:
         if not codecs.lookup(charset)._is_text_encoding:
             raise LookupError(charset)
-    except LookupError:
+    except (LookupError, ValueError):  # ValueError: a NUL in the name
         state.flag("bad-charset")
         charset = "utf-8"
     return body.decode(charset, "replace")
