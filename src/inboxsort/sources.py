@@ -7,6 +7,7 @@ Errors name the file only, never its folder (a path may hold a person's name).
 
 from __future__ import annotations
 
+import os
 from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import BinaryIO
@@ -33,13 +34,21 @@ def iter_sources(paths: Sequence[Path], limits: Limits) -> Iterator[tuple[str, b
 
 def _one(path: Path, limits: Limits) -> Iterator[tuple[str, bytes]]:
     if path.is_dir():
-        for child in sorted(path.rglob("*")):
-            if child.is_symlink() or not child.is_file():
-                continue
-            if child.suffix.lower() in (".eml", ".mbox"):
-                yield from _file(child, child.relative_to(path).as_posix(), limits)
+        # os.walk without followlinks, and junctions pruned by hand: rglob enters a
+        # Windows junction, which is not a symlink.
+        for root, folders, files in os.walk(path, followlinks=False):
+            here = Path(root)
+            folders[:] = sorted(f for f in folders if not _is_link(here / f))
+            for name in sorted(files):
+                child = here / name
+                if child.suffix.lower() in (".eml", ".mbox") and not _is_link(child):
+                    yield from _file(child, child.relative_to(path).as_posix(), limits)
         return
     yield from _file(path, path.name, limits)
+
+
+def _is_link(path: Path) -> bool:
+    return path.is_symlink() or path.is_junction()
 
 
 def _file(path: Path, name: str, limits: Limits) -> Iterator[tuple[str, bytes]]:

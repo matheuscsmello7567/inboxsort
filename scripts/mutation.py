@@ -147,6 +147,13 @@ MUTATIONS = [
         '_MD_SPECIAL = re.compile(r"([\\\\`*_\\[\\]()#!|~<>])")',
     ),
     Mutation(
+        "M62",
+        "Windows junctions followed out of the folder",
+        "sources.py",
+        "return path.is_symlink() or path.is_junction()",
+        "return path.is_symlink()",
+    ),
+    Mutation(
         "M2",
         "part count not capped",
         "mime.py",
@@ -241,8 +248,8 @@ MUTATIONS = [
         "M15",
         "symlinks followed",
         "sources.py",
-        "if child.is_symlink() or not child.is_file():",
-        "if not child.is_file():",
+        "return path.is_symlink() or path.is_junction()",
+        "return path.is_junction()",
     ),
     Mutation(
         "M16",
