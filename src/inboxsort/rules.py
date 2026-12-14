@@ -231,8 +231,9 @@ def flags(email: Email) -> tuple[str, ...]:
     if named and named.group(1).lower() != sender_domain:
         found.append("display-name-spoof")
     for attachment in email.attachments:
-        # Windows drops trailing dots and spaces: "fatura.exe." runs as fatura.exe.
-        name = attachment.filename.rstrip(". ")
+        # Windows drops trailing dots and spaces ("fatura.exe." runs as fatura.exe), and
+        # a colon starts an NTFS stream name ("fatura.exe::$DATA" is fatura.exe).
+        name = attachment.filename.split(":")[0].rstrip(". ")
         suffixes = [s.lower().lstrip(".") for s in PurePosixPath(name).suffixes]
         if suffixes and suffixes[-1] in _RISKY:
             found.append("risky-attachment")
