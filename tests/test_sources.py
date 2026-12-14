@@ -175,5 +175,5 @@ def test_a_real_windows_junction_is_not_entered(tmp_path: Path) -> None:
     inbox = tmp_path / "inbox"
     inbox.mkdir()
     (inbox / "mine.eml").write_bytes(raw())
-    _winapi.CreateJunction(str(outside), str(inbox / "link"))
+    _winapi.CreateJunction(str(outside), str(inbox / "link"))  # type: ignore[attr-defined,unused-ignore]
     assert _ids([inbox]) == ["mine.eml"]
