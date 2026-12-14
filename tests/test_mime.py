@@ -234,3 +234,10 @@ def test_repr_hides_the_body_and_the_address() -> None:
     assert "segredo" not in repr(email)
     assert "ana@" not in repr(email)
     assert "m1" in repr(email)
+
+
+def test_charset_with_a_null_byte_is_a_bad_charset_not_a_crash() -> None:
+    message = b'Content-Type: text/plain; charset="utf-8\x00"\r\n\r\nhello'
+    email = parse_message(message, "m")
+    assert "bad-charset" in email.defects
+    assert "hello" in email.text
