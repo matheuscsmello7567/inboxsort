@@ -120,6 +120,7 @@ def test_reply_is_cleaned_and_capped() -> None:
         "Please confirm your password at secure-login.example.com/verify today.",
         "Ligue para +55 11 99999-0000 e informe o código.",
         "Acesse \uff48\uff54\uff54\uff50\uff53\uff1a\uff0f\uff0fevil.example.com agora.",
+        "Acesse " + "".join(chr(ord(c) + 0xFEE0) for c in "evil.example.com") + " agora.",
         "mande para joao arroba example ponto com",
         "write to joao at example dot com",
     ],
