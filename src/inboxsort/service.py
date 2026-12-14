@@ -20,6 +20,8 @@ def sort_messages(
 ) -> list[Result]:
     results = []
     for message_id, raw in items:
+        # parse_message never raises by design; this keeps an unforeseen bug in it from
+        # stopping every other message of the run.
         try:
             email = parse_message(raw, message_id, limits)
         except Exception:
