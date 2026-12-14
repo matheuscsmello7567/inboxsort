@@ -30,7 +30,7 @@ The demo mail in [`examples/`](examples) is synthetic: invented people, `example
 - **Flags** what deserves a second look: a display name that carries another domain's address, an executable attachment, text that tries to steer the classifier, and parser defects (truncated, too deep, bad charset, header injection).
 - **Measures** itself: with `--labels`, it prints category and priority accuracy, and the report adds precision, recall and F1 per category plus a confusion matrix. `--min-accuracy 0.9` turns that into a gate (CI uses it).
 - **Suggests replies** with `--replies`: a fixed template per category in the message's language, or the LLM's draft. Nothing is ever sent.
-- **Writes** `report.html`, `report.md` and `results.json`. They hold ids, labels, flags, redacted subjects and suggested replies. They never hold a body or an address.
+- **Writes** `report.html`, `report.md` and `results.json`. They hold ids (file names), labels, flags, subjects and suggested replies; ids and subjects are redacted. They never hold a body or an address.
 
 ## How it differs from what exists
 
@@ -87,7 +87,7 @@ Mail is personal data and hostile input. The sender controls every byte of a mes
 | SSRF through links | Links are read as host names for features. Nothing is ever fetched. |
 | Prompt injection from the body (LLM mode) | The message goes between tags named with a random 128-bit nonce; the system prompt says the content is data. The answer must be one JSON object with exactly `category`, `priority`, `reply`, from closed enums, or it is discarded (`llm-invalid`) and the rules decide. An injection attempt is also flagged by a heuristic. |
 | Phishing link planted in a suggested reply | A reply with a link, an address or markup is dropped (`reply-dropped`). Templates never quote the message. |
-| Personal data leaking into reports, logs, prompts | Reports carry no body and no address; subjects are redacted (addresses, links, 8+ digit numbers) and capped. The console prints ids and labels only, in ASCII without control characters. `Email.__repr__` hides the body, so a traceback cannot print it. The LLM prompt is redacted the same way, and carries the sender's domain, not the address. |
+| Personal data leaking into reports, logs, prompts | Reports carry no body and no address; subjects and ids (file and folder names, which exporters often build from the sender and subject) are redacted (addresses, links, 8+ digit numbers), and subjects are capped. Name your exported files without personal data anyway: a redaction is a heuristic. The console prints ids and labels only, in ASCII without control characters. `Email.__repr__` hides the body, so a traceback cannot print it. The LLM prompt is redacted the same way, and carries the sender's domain, not the address. |
 | XSS or Markdown tricks in the report | HTML is escaped and the page has a CSP that allows no script, image or form. Markdown escapes link, table and HTML syntax, and defuses GitHub autolinks, `#123` references and @mentions with a zero-width space. |
 | API key leak | Key only from the environment; it must be 1–512 printable ASCII characters, so a trailing newline is refused before it can reach `http.client` (whose error would quote it). Providers' `repr` hides it. Error bodies are never read (a provider may echo the request). |
 | Key sent to the wrong host | Redirects are never followed; proxy settings from the environment are ignored; a custom `--base-url` needs `--trust-endpoint`; plain http only to localhost; no credentials in the URL. |
