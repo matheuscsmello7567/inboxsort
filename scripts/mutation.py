@@ -182,6 +182,13 @@ MUTATIONS = [
         "",
     ),
     Mutation(
+        "M67",
+        "giant header block reaches the parser (CPU)",
+        "mime.py",
+        "    raw = _cap_header_block(raw, state)\n",
+        "",
+    ),
+    Mutation(
         "M2",
         "part count not capped",
         "mime.py",
