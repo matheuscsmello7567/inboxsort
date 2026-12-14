@@ -76,3 +76,12 @@ def test_directory_store_writes_inside_only(tmp_path: Path) -> None:
     for name in ("../evil.md", "sub/evil.md", "..\\evil.md", ""):
         with pytest.raises(ValueError, match="plain file name"):
             store.save(name, "x")
+
+
+def test_markdown_escapes_html_entities() -> None:
+    subject = "cc &commat;octocat see owner/repo&num;1 javascript&colon;alert"
+    report = Report([Result("a.eml", subject, Classification(Category.OTHER, Priority.LOW, "r"))])
+    text = MarkdownRenderer().render(report)
+    assert "\\&commat;" in text
+    assert "\\&num;" in text
+    assert " &commat;" not in text

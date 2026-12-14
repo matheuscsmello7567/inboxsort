@@ -28,7 +28,7 @@ STYLE = (
 )
 _STYLE_HASH = base64.b64encode(hashlib.sha256(STYLE.encode()).digest()).decode()
 CSP = f"default-src 'none'; style-src 'sha256-{_STYLE_HASH}'; base-uri 'none'; form-action 'none'"
-_MD_SPECIAL = re.compile(r"([\\`*_\[\]()#!|~<>])")
+_MD_SPECIAL = re.compile(r"([\\`*_\[\]()#!|~<>&])")  # & stops entities such as &commat;
 _ZWSP = "\u200b"
 _AUTOLINK = re.compile(r"(?i)(@|#(?=\w)|:(?=[/\w])|\bwww\.)")
 

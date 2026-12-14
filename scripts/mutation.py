@@ -140,6 +140,13 @@ MUTATIONS = [
         "name = name[:_MAX_NAME]",
     ),
     Mutation(
+        "M61",
+        "HTML entities pass through the Markdown report",
+        "render.py",
+        '_MD_SPECIAL = re.compile(r"([\\\\`*_\\[\\]()#!|~<>&])")',
+        '_MD_SPECIAL = re.compile(r"([\\\\`*_\\[\\]()#!|~<>])")',
+    ),
+    Mutation(
         "M2",
         "part count not capped",
         "mime.py",
@@ -199,8 +206,8 @@ MUTATIONS = [
         "M10",
         "attachment path kept in its name",
         "mime.py",
-        'name = PureWindowsPath(PurePosixPath(name).name).name[:100] or "unnamed"',
-        'name = name or "unnamed"',
+        "name = PureWindowsPath(PurePosixPath(name).name).name\n",
+        "\n",
     ),
     Mutation(
         "M11",
