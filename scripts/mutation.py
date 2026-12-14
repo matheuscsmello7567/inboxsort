@@ -129,8 +129,15 @@ MUTATIONS = [
         "M59",
         "trailing dot hides an executable extension",
         "rules.py",
+        'name = attachment.filename.split(":")[0].rstrip(". ")',
+        'name = attachment.filename.split(":")[0]',
+    ),
+    Mutation(
+        "M66",
+        "NTFS stream suffix hides an executable extension",
+        "rules.py",
+        'name = attachment.filename.split(":")[0].rstrip(". ")',
         'name = attachment.filename.rstrip(". ")',
-        "name = attachment.filename",
     ),
     Mutation(
         "M60",

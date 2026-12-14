@@ -107,6 +107,8 @@ def test_display_name_spoof_is_flagged() -> None:
         ("run.JS", True),
         ("fatura.exe.", True),
         ("fatura.exe . ", True),
+        ("fatura.exe::$DATA", True),
+        ("fatura.exe:zone.pdf", True),
         ("macro.xlsm", True),
         ("boleto.pdf", False),
         ("noext", False),
