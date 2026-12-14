@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import base64
 
+import pytest
+
+from inboxsort import mime
 from inboxsort.limits import Limits
 from inboxsort.mime import parse_message
 from tests.mail import multipart, raw
@@ -259,3 +262,18 @@ def test_nesting_that_overflows_the_stdlib_parser_is_not_a_crash() -> None:
         email = parse_message(message, "m")
         assert email.subject == "deep"
         assert "too-deep" in email.defects
+
+
+def test_html_is_capped_before_the_html_parser_sees_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    fed: list[int] = []
+    original = mime._HtmlText.feed
+
+    def spy(self: mime._HtmlText, data: str) -> None:
+        fed.append(len(data))
+        original(self, data)
+
+    monkeypatch.setattr(mime._HtmlText, "feed", spy)
+    body = "<p>" + "<" * 50_000 + "</p>"
+    parse_message(raw(body=body, content_type="text/html"), "m", Limits(max_text_chars=100))
+    assert fed
+    assert max(fed) <= 400
