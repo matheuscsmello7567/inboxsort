@@ -27,10 +27,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.13" # pinned: otherwise setup-uv installs the latest uv
+      # pre-commit and zizmor come from uv.lock (versions and hashes), not from pipx.
+      - run: uv sync --locked
       - name: pre-commit (whitespace, yaml/json, large files, private keys, ruff)
-        run: pipx run --spec pre-commit==4.7.0 pre-commit run --all-files --show-diff-on-failure
+        run: uv run --locked pre-commit run --all-files --show-diff-on-failure
       - name: zizmor (workflow security)
-        run: pipx run zizmor==1.33.1 --offline .
+        run: uv run --locked zizmor --offline .
 
   python:
     runs-on: ubuntu-latest

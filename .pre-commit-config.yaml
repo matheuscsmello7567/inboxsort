@@ -1,4 +1,4 @@
-# Install once per clone:  pipx run pre-commit install   (or: uvx pre-commit install)
+# Install once per clone:  uv run pre-commit install
 # Revs are frozen to commit SHAs (tags are mutable): pre-commit autoupdate --freeze
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks

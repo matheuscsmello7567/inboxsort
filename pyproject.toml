@@ -27,6 +27,8 @@ dev = [
     "pytest-cov>=6",
     "mypy>=1.13",
     "ruff>=0.17",
+    "pre-commit==4.7.0",
+    "zizmor==1.33.1",
 ]
 
 [tool.uv]

@@ -93,7 +93,7 @@ Mail is personal data and hostile input. The sender controls every byte of a mes
 | Key sent to the wrong host | Redirects are never followed; proxy settings from the environment are ignored; a custom `--base-url` needs `--trust-endpoint`; plain http only to localhost; no credentials in the URL. |
 | Slow or hostile endpoint | One deadline covers the whole HTTP exchange (DNS, TLS, headers, body); replies are capped at 1 MiB. |
 | A path that is a symlink, or reports written elsewhere | Symlinks and Windows junctions inside a folder are skipped; report names are fixed plain file names. Error messages name a file, never its folder. |
-| Supply chain | No runtime dependency. Dev tools locked in `uv.lock`, the build backend pinned, Actions pinned by commit SHA, minimal `permissions`, Dependabot with a 7-day cooldown, zizmor in CI. |
+| Supply chain | No runtime dependency. Dev and lint tools (pre-commit, zizmor) locked in `uv.lock` with hashes, the build backend pinned, Actions pinned by commit SHA, minimal `permissions`, Dependabot with a 7-day cooldown, zizmor in CI. |
 
 Out of scope: a malicious local user (they can read the mail anyway), the LLM provider's own handling of what it receives, and spam filtering.
 
