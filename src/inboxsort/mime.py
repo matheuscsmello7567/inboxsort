@@ -43,6 +43,9 @@ _SPACE = re.compile(r"[\t\n\r\v\f\u2028\u2029]")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069]")
 _URL = re.compile(r"(?i)\bhttps?://([a-z0-9.-]{1,253})")
 _SKIP_TAGS = {"script", "style", "head", "title"}
+# Slack for "--" lines that are not boundaries (signatures, rules drawn with dashes).
+_BOUNDARY_LINES_PER_PART = 4
+_MAX_HEADER_BLOCK = 256 * 1024
 
 
 class _State:
@@ -90,14 +93,19 @@ def parse_message(raw: bytes, message_id: str, limits: Limits = DEFAULT_LIMITS) 
     if len(raw) > limits.max_message_bytes:
         raw = raw[: limits.max_message_bytes]
         state.flag("truncated")
-    try:
-        message = message_from_bytes(raw, policy=compat32)
-    except RecursionError:
-        # The stdlib parser recurses once per nesting level, before _walk can cap it:
-        # keep the headers, drop the body.
-        message = BytesHeaderParser(policy=compat32).parsebytes(raw)
-        message.set_payload("")
-        state.flag("too-deep")
+    # The stdlib parser builds one object per part before _walk can count them, so a
+    # 10 MiB message of a million tiny parts costs a minute and hundreds of MiB. Every
+    # part starts with a "--boundary" line: too many of those and only headers are read.
+    if raw.count(b"\n--") > limits.max_parts * _BOUNDARY_LINES_PER_PART:
+        message = _headers_only(raw)
+        state.flag("too-many-parts")
+    else:
+        try:
+            message = message_from_bytes(raw, policy=compat32)
+        except RecursionError:
+            # The stdlib parser recurses once per nesting level, before _walk can cap it.
+            message = _headers_only(raw)
+            state.flag("too-deep")
     name, address = parseaddr(_header(message, "from", state))
     subject = _header(message, "subject", state)
     present = {key.lower() for key in message}
@@ -120,6 +128,16 @@ def parse_message(raw: bytes, message_id: str, limits: Limits = DEFAULT_LIMITS) 
         link_hosts=tuple(state.links),
         defects=tuple(state.defects),
     )
+
+
+def _headers_only(raw: bytes) -> Message:
+    # Only the header block: even in headersonly mode the parser splits the whole body
+    # into lines.
+    ends = [i for i in (raw.find(b"\r\n\r\n"), raw.find(b"\n\n")) if i >= 0]
+    head = raw[: min(ends, default=_MAX_HEADER_BLOCK)][:_MAX_HEADER_BLOCK]
+    message = BytesHeaderParser(policy=compat32).parsebytes(head)
+    message.set_payload("")
+    return message
 
 
 def cut(text: str, limit: int) -> str:

@@ -112,6 +112,13 @@ MUTATIONS = [
         "folded = reply",
     ),
     Mutation(
+        "M57",
+        "part bomb reaches the full parser (CPU, memory)",
+        "mime.py",
+        'if raw.count(b"\\n--") > limits.max_parts * _BOUNDARY_LINES_PER_PART:',
+        "if False:",
+    ),
+    Mutation(
         "M2",
         "part count not capped",
         "mime.py",

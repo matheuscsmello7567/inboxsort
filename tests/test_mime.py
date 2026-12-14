@@ -133,11 +133,11 @@ def test_body_text_is_capped() -> None:
 
 
 def test_too_many_parts_stops_the_walk() -> None:
-    parts = [('Content-Type: text/plain; charset="utf-8"', f"part {n}") for n in range(30)]
+    parts = [('Content-Type: text/plain; charset="utf-8"', f"part {n}") for n in range(15)]
     email = parse_message(multipart(parts), "m", Limits(max_parts=5))
     assert "too-many-parts" in email.defects
     assert "part 0" in email.text
-    assert "part 20" not in email.text
+    assert "part 10" not in email.text
 
 
 def test_too_many_attachments_are_counted_up_to_the_limit() -> None:
@@ -259,7 +259,7 @@ def test_nesting_that_overflows_the_stdlib_parser_is_not_a_crash() -> None:
         _deep_boundaries(3000),
         ("Subject: deep\r\n" + "Content-Type: message/rfc822\r\n\r\n" * 3000 + "x").encode(),
     ):
-        email = parse_message(message, "m")
+        email = parse_message(message, "m", Limits(max_parts=100_000))
         assert email.subject == "deep"
         assert "too-deep" in email.defects
 
@@ -299,3 +299,14 @@ def test_cuts_never_leave_half_a_word() -> None:
     subject = "s " * 497 + "joao.silva@example.com"
     assert "joao" not in parse_message(raw(subject=subject), "m").subject
     assert parse_message(raw(body="z" * 40), "m", Limits(max_text_chars=10)).text == ""
+
+
+def test_a_part_bomb_never_reaches_the_full_parser(monkeypatch: pytest.MonkeyPatch) -> None:
+    def full_parser(*args: object, **kwargs: object) -> None:
+        raise AssertionError("the full parser would build one object per part")
+
+    monkeypatch.setattr(mime, "message_from_bytes", full_parser)
+    parts = [('Content-Type: text/plain; charset="utf-8"', "x")] * 500
+    email = parse_message(multipart(parts, subject="bomb"), "m", Limits(max_parts=100))
+    assert email.subject == "bomb"
+    assert "too-many-parts" in email.defects
