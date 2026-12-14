@@ -310,3 +310,19 @@ def test_a_part_bomb_never_reaches_the_full_parser(monkeypatch: pytest.MonkeyPat
     email = parse_message(multipart(parts, subject="bomb"), "m", Limits(max_parts=100))
     assert email.subject == "bomb"
     assert "too-many-parts" in email.defects
+
+
+def test_a_long_attachment_name_keeps_its_extension() -> None:
+    long_name = "fatura" + "_" * 150 + ".exe"
+    message = multipart(
+        [
+            (
+                f"Content-Type: application/x-msdownload\r\nContent-Disposition: attachment; "
+                f'filename="{long_name}"',
+                "x",
+            )
+        ]
+    )
+    name = parse_message(message, "m").attachments[0].filename
+    assert len(name) <= 100
+    assert name.endswith(".exe")

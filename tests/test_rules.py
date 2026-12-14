@@ -102,7 +102,15 @@ def test_display_name_spoof_is_flagged() -> None:
 
 @pytest.mark.parametrize(
     ("name", "risky"),
-    [("invoice.pdf.exe", True), ("run.JS", True), ("boleto.pdf", False), ("noext", False)],
+    [
+        ("invoice.pdf.exe", True),
+        ("run.JS", True),
+        ("fatura.exe.", True),
+        ("fatura.exe . ", True),
+        ("macro.xlsm", True),
+        ("boleto.pdf", False),
+        ("noext", False),
+    ],
 )
 def test_risky_attachments(name: str, risky: bool) -> None:
     email = _email(attachments=(Attachment(name, "application/octet-stream", 1),))

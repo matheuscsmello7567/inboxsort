@@ -126,6 +126,20 @@ MUTATIONS = [
         "while chunk := stream.readline():",
     ),
     Mutation(
+        "M59",
+        "trailing dot hides an executable extension",
+        "rules.py",
+        'name = attachment.filename.rstrip(". ")',
+        "name = attachment.filename",
+    ),
+    Mutation(
+        "M60",
+        "long attachment name loses its extension",
+        "mime.py",
+        "name = name[: _MAX_NAME - len(ext)] + ext",
+        "name = name[:_MAX_NAME]",
+    ),
+    Mutation(
         "M2",
         "part count not capped",
         "mime.py",
