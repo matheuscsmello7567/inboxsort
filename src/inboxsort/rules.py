@@ -122,6 +122,14 @@ SECURITY = (
 _TIE_ORDER = (Category.BILLING, Category.IMPORTANT, Category.NOTIFICATION, Category.PROMOTION)
 _NOREPLY = re.compile(r"^(no-?reply|do-?not-?reply|notifications?|alerts?|mailer-daemon)\b")
 _RISKY = {
+    "cpl",
+    "msc",
+    "one",
+    "svg",
+    "xll",
+    "docm",
+    "xlsm",
+    "pptm",
     "exe",
     "scr",
     "js",
@@ -223,7 +231,9 @@ def flags(email: Email) -> tuple[str, ...]:
     if named and named.group(1).lower() != sender_domain:
         found.append("display-name-spoof")
     for attachment in email.attachments:
-        suffixes = [s.lower().lstrip(".") for s in PurePosixPath(attachment.filename).suffixes]
+        # Windows drops trailing dots and spaces: "fatura.exe." runs as fatura.exe.
+        name = attachment.filename.rstrip(". ")
+        suffixes = [s.lower().lstrip(".") for s in PurePosixPath(name).suffixes]
         if suffixes and suffixes[-1] in _RISKY:
             found.append("risky-attachment")
             break

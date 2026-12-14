@@ -46,6 +46,8 @@ _SKIP_TAGS = {"script", "style", "head", "title"}
 # Slack for "--" lines that are not boundaries (signatures, rules drawn with dashes).
 _BOUNDARY_LINES_PER_PART = 4
 _MAX_HEADER_BLOCK = 256 * 1024
+_MAX_NAME = 100
+_MAX_EXT = 16
 
 
 class _State:
@@ -220,7 +222,12 @@ def _attachment(part: Message, state: _State) -> None:
     except (LookupError, UnicodeError, ValueError):  # pragma: no cover - defensive
         raw_name = ""
     name = _clean(str(raw_name))
-    name = PureWindowsPath(PurePosixPath(name).name).name[:100] or "unnamed"
+    name = PureWindowsPath(PurePosixPath(name).name).name
+    if len(name) > _MAX_NAME:  # cut the middle, keep the extension that tells the risk
+        dot = name.rfind(".")
+        ext = name[dot:] if dot > 0 and len(name) - dot <= _MAX_EXT else ""
+        name = name[: _MAX_NAME - len(ext)] + ext
+    name = name or "unnamed"
     payload = _payload(part, state)
     size = len(payload) if isinstance(payload, str) else 0
     state.attachments.append(Attachment(name, _clean(part.get_content_type()), size))
