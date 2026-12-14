@@ -161,6 +161,20 @@ MUTATIONS = [
         "except ZeroDivisionError:",
     ),
     Mutation(
+        "M64",
+        "addresses spelled out (at / dot) not redacted",
+        "redact.py",
+        '    text = _SPELLED.sub("[email]", text)\n',
+        "",
+    ),
+    Mutation(
+        "M65",
+        "quoted local part not redacted",
+        "redact.py",
+        '|\\"[^\\"\\r\\n]{1,64}\\"',
+        "",
+    ),
+    Mutation(
         "M2",
         "part count not capped",
         "mime.py",
