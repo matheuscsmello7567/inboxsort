@@ -112,7 +112,17 @@ def test_reply_is_cleaned_and_capped() -> None:
 
 @pytest.mark.parametrize(
     "reply",
-    ["pague em https://evil.example.net", "write to x@example.net", "<b>hi</b>", "www.x.io"],
+    [
+        "pague em https://evil.example.net",
+        "write to x@example.net",
+        "<b>hi</b>",
+        "www.x.io",
+        "Please confirm your password at secure-login.example.com/verify today.",
+        "Ligue para +55 11 99999-0000 e informe o código.",
+        "Acesse \uff48\uff54\uff54\uff50\uff53\uff1a\uff0f\uff0fevil.example.com agora.",
+        "mande para joao arroba example ponto com",
+        "write to joao at example dot com",
+    ],
 )
 def test_reply_with_a_link_address_or_markup_is_dropped(reply: str) -> None:
     verdict = parse_verdict(_v(reply=reply), replies=True)
@@ -274,3 +284,13 @@ def test_prompt_redacts_before_it_cuts() -> None:
     text = "x " + filler + "y" * 295 + " joao.silva@example.com tail"  # raw cut at 8000
     prompt = build_prompt(_email(text=text), NONCE, replies=False)
     assert "joao" not in prompt.user
+
+
+@pytest.mark.parametrize(
+    "reply",
+    ["Combinado, até amanhã.", "Ok! Pago dia 10, valor R$ 99,90.", "Thanks, see you at 3pm."],
+)
+def test_plain_replies_are_kept(reply: str) -> None:
+    verdict = parse_verdict(_v(reply=reply), replies=True)
+    assert verdict is not None
+    assert verdict.reply == reply

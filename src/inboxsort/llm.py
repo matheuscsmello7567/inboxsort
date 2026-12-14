@@ -16,6 +16,7 @@ import ipaddress
 import json
 import re
 import secrets
+import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from urllib.parse import urlsplit
@@ -35,6 +36,8 @@ _NONCE = re.compile(r"[0-9a-f]{32}")
 _FENCE = re.compile(r"^```(?:json)?\s*(.*?)\s*```$", re.DOTALL)
 _CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069]")
 _UNSAFE_REPLY = re.compile(r"(?i)https?:|www\.|@|<|>|\]\(")
+_DOMAIN = re.compile(r"(?i)\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b")
+_SPELLED_ADDRESS = re.compile(r"(?i)\b(?:at|arroba)\b.{0,60}\b(?:dot|ponto)\b")
 _HOST = re.compile(r"[a-z0-9.-]{1,253}")
 _LOOPBACK = {"localhost"}
 
@@ -180,9 +183,22 @@ def parse_verdict(text: str, *, replies: bool) -> Verdict | None:  # noqa: PLR09
     if not replies or reply is None:
         return parsed
     cleaned = " ".join(_CONTROL.sub(" ", reply).split())[:MAX_REPLY_CHARS]
-    if _UNSAFE_REPLY.search(cleaned):
+    if _unsafe_reply(cleaned):
         return replace(parsed, reply_dropped=True)
     return replace(parsed, reply=cleaned or None)
+
+
+def _unsafe_reply(reply: str) -> bool:
+    """A suggested reply may not carry anything a person could follow or call: a link
+    (with or without a scheme, full-width or not), an address, spelled out or not, a long
+    number, or markup. A false positive only drops a suggestion."""
+    folded = unicodedata.normalize("NFKC", reply)
+    return bool(
+        _UNSAFE_REPLY.search(folded)
+        or _DOMAIN.search(folded)
+        or _SPELLED_ADDRESS.search(folded)
+        or redact(folded) != folded
+    )
 
 
 def _new_nonce() -> str:

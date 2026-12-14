@@ -98,6 +98,20 @@ MUTATIONS = [
         "return text[:limit]",
     ),
     Mutation(
+        "M55",
+        "reply with a bare domain kept (phishing link)",
+        "llm.py",
+        "        or _DOMAIN.search(folded)\n",
+        "",
+    ),
+    Mutation(
+        "M56",
+        "full-width link in a reply not folded",
+        "llm.py",
+        'folded = unicodedata.normalize("NFKC", reply)',
+        "folded = reply",
+    ),
+    Mutation(
         "M2",
         "part count not capped",
         "mime.py",
