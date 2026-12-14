@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 import tracemalloc
 from pathlib import Path
 
@@ -151,3 +152,28 @@ def test_from_inside_a_long_line_is_not_a_separator(tmp_path: Path) -> None:
     long_line = b"B" * (200 * 1024) + b"From not-a-separator\n"
     path.write_bytes(_mbox("one") + b"From a@example.com Mon\n\n" + long_line)
     assert _ids([path]) == ["x.mbox#1", "x.mbox#2"]
+
+
+def test_junctions_and_linked_folders_are_not_entered(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    inbox = tmp_path / "inbox"
+    (inbox / "link").mkdir(parents=True)
+    (inbox / "link" / "outside.eml").write_bytes(raw())
+    (inbox / "mine.eml").write_bytes(raw())
+    monkeypatch.setattr(Path, "is_junction", lambda self: self.name == "link")
+    assert _ids([inbox]) == ["mine.eml"]
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="junctions are a Windows feature")
+def test_a_real_windows_junction_is_not_entered(tmp_path: Path) -> None:
+    import _winapi  # type: ignore[import-not-found,unused-ignore]  # noqa: PLC0415
+
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "secret.eml").write_bytes(raw())
+    inbox = tmp_path / "inbox"
+    inbox.mkdir()
+    (inbox / "mine.eml").write_bytes(raw())
+    _winapi.CreateJunction(str(outside), str(inbox / "link"))
+    assert _ids([inbox]) == ["mine.eml"]
