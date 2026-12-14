@@ -65,14 +65,14 @@ class MarkdownRenderer:
         for r in report.results:
             c = r.classification
             lines.append(
-                f"| {_md(r.id)} | {c.category} | {c.priority} | {c.source} | "
+                f"| {_md(r.shown_id)} | {c.category} | {c.priority} | {c.source} | "
                 f"{_md(', '.join(c.flags))} | {_md(r.subject)} |"
             )
         replies = [r for r in report.results if r.classification.reply]
         if replies:
             lines += ["", "## Suggested replies (never sent)", ""]
             for r in replies:
-                lines.append(f"- **{_md(r.id)}**: {_md(r.classification.reply or '')}")
+                lines.append(f"- **{_md(r.shown_id)}**: {_md(r.classification.reply or '')}")
         if report.evaluation is not None:
             lines += ["", *_md_evaluation(report.evaluation)]
         return "\n".join(lines) + "\n"
@@ -129,7 +129,7 @@ class HtmlRenderer:
         for r in report.results:
             c = r.classification
             parts.append(
-                f"<tr><td>{_e(r.id)}</td><td>{_e(c.category)}</td>"
+                f"<tr><td>{_e(r.shown_id)}</td><td>{_e(c.category)}</td>"
                 f'<td class="{_e(c.priority)}">{_e(c.priority)}</td><td>{_e(c.source)}</td>'
                 f'<td class="flag">{_e(", ".join(c.flags))}</td><td>{_e(r.subject)}</td>'
                 f"<td>{_e(c.reply or '')}</td></tr>"
@@ -172,7 +172,7 @@ class JsonRenderer:
     def render(self, report: Report) -> str:
         results = [
             {
-                "id": r.id,
+                "id": r.shown_id,
                 "subject": r.subject,
                 "category": r.classification.category.value,
                 "priority": r.classification.priority.value,

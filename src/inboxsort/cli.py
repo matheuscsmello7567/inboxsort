@@ -157,7 +157,9 @@ def _summary(report: Report, args: argparse.Namespace, llm_calls: int, out: Text
         c = result.classification
         flags = f"  [{', '.join(c.flags)}]" if c.flags else ""
         print(
-            console_safe(f"{result.id:<28} {c.category:<12} {c.priority:<6} {c.source}{flags}"),
+            console_safe(
+                f"{result.shown_id:<28} {c.category:<12} {c.priority:<6} {c.source}{flags}"
+            ),
             file=out,
         )
     print(

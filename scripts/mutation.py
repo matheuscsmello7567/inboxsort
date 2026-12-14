@@ -77,6 +77,13 @@ MUTATIONS = [
         "except (json.JSONDecodeError, UnicodeDecodeError):",
     ),
     Mutation(
+        "M52",
+        "file names (ids) shown unredacted",
+        "models.py",
+        "return redact(self.id)",
+        "return self.id",
+    ),
+    Mutation(
         "M2",
         "part count not capped",
         "mime.py",

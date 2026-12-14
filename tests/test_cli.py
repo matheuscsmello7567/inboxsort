@@ -261,3 +261,19 @@ def test_one_hostile_message_does_not_stop_the_run(tmp_path: Path) -> None:
     assert code == 0
     assert "evil.eml" in out
     assert "good.eml" in out
+
+
+def test_message_ids_are_redacted_in_reports_and_console(tmp_path: Path) -> None:
+    box = tmp_path / "joao.silva@example.com"
+    box.mkdir()
+    (box / "Re_ exame - maria.souza@example.org 11998765432.eml").write_bytes(
+        (MAIL / "13-oi.eml").read_bytes()
+    )
+    out_dir = tmp_path / "out"
+    code, out, _ = _run([str(tmp_path), "--out", str(out_dir)])
+    assert code == 0
+    assert "[email]/Re_ exame - [email] [number].eml" in out
+    blobs = [out] + [p.read_text(encoding="utf-8") for p in out_dir.iterdir()]
+    for blob in blobs:
+        for secret in ("joao.silva", "maria.souza", "11998765432"):
+            assert secret not in blob
