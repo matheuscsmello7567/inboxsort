@@ -115,11 +115,12 @@ class Prompt:
 def build_prompt(email: Email, nonce: str, *, replies: bool) -> Prompt:
     if not _NONCE.fullmatch(nonce):
         raise ValueError("the nonce must be 32 lowercase hex characters")
-    raw_body = email.text[: MAX_BODY_CHARS * 2]
-    if nonce in email.subject or nonce in raw_body:
+    if nonce in email.subject or nonce in email.text:
         raise ValueError("the message contains the nonce")
     subject = redact(email.subject)
-    body = redact(raw_body)[:MAX_BODY_CHARS]
+    # Redact first, then cut: a cut first could leave half an address that no longer
+    # looks like one. email.text is already capped by the parser.
+    body = redact(email.text)[:MAX_BODY_CHARS]
     categories = ", ".join(c.value for c in Category)
     priorities = ", ".join(p.value for p in Priority)
     reply_rule = (

@@ -127,8 +127,8 @@ def test_message_over_the_size_limit_is_truncated_and_flagged() -> None:
 
 def test_body_text_is_capped() -> None:
     limits = Limits(max_text_chars=50)
-    email = parse_message(raw(body="b" * 500), "m", limits)
-    assert len(email.text) == 50
+    email = parse_message(raw(body="word " * 100), "m", limits)
+    assert 45 <= len(email.text) <= 50
     assert "text-capped" in email.defects
 
 
@@ -291,3 +291,11 @@ def test_hostile_encodings_never_raise(message: bytes) -> None:
     email = parse_message(message, "m")
     assert email.id == "m"
     assert {"bad-header", "bad-charset"} & set(email.defects)
+
+
+def test_cuts_never_leave_half_a_word() -> None:
+    email = parse_message(raw(body="aaa joao.silva@example.com"), "m", Limits(max_text_chars=14))
+    assert email.text == "aaa"
+    subject = "s " * 497 + "joao.silva@example.com"
+    assert "joao" not in parse_message(raw(subject=subject), "m").subject
+    assert parse_message(raw(body="z" * 40), "m", Limits(max_text_chars=10)).text == ""

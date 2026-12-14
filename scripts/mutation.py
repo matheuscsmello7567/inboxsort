@@ -84,6 +84,20 @@ MUTATIONS = [
         "return self.id",
     ),
     Mutation(
+        "M53",
+        "prompt cut before redaction (half an address leaks)",
+        "llm.py",
+        "body = redact(email.text)[:MAX_BODY_CHARS]",
+        "body = redact(email.text[: MAX_BODY_CHARS * 2])[:MAX_BODY_CHARS]",
+    ),
+    Mutation(
+        "M54",
+        "parser cuts mid-word (half an address leaks)",
+        "mime.py",
+        'return head[:end].rstrip() if end > 0 else ""',
+        "return text[:limit]",
+    ),
+    Mutation(
         "M2",
         "part count not capped",
         "mime.py",

@@ -106,7 +106,7 @@ def parse_message(raw: bytes, message_id: str, limits: Limits = DEFAULT_LIMITS) 
     text = "\n".join(state.plain) if state.plain else "\n".join(state.html)
     text = text.replace("\x00", "")
     if len(text) > limits.max_text_chars:
-        text = text[: limits.max_text_chars]
+        text = cut(text, limits.max_text_chars)
         state.flag("text-capped")
     _collect_links(text, state)
     return Email(
@@ -120,6 +120,16 @@ def parse_message(raw: bytes, message_id: str, limits: Limits = DEFAULT_LIMITS) 
         link_hosts=tuple(state.links),
         defects=tuple(state.defects),
     )
+
+
+def cut(text: str, limit: int) -> str:
+    """Cuts at the last whitespace within `limit`: half an address or number would no
+    longer look like one to the redactor."""
+    if len(text) <= limit:
+        return text
+    head = text[: limit + 1]
+    end = max(head.rfind(" "), head.rfind("\n"), head.rfind("\t"))
+    return head[:end].rstrip() if end > 0 else ""
 
 
 def _clean(value: str) -> str:
@@ -137,13 +147,13 @@ def _header(message: Message, name: str, state: _State) -> str:
         decoded = str(make_header(chunks))
     except (LookupError, UnicodeError, ValueError, HeaderParseError):
         state.flag("bad-header")
-        return _clean(value)[: state.limits.max_header_chars]
+        return cut(_clean(value), state.limits.max_header_chars)
     for text, charset in chunks:
         # Only an encoded word can smuggle a CR or LF: folding is gone after decode_header.
         if charset is not None and isinstance(text, bytes) and re.search(rb"[\r\n]", text):
             state.flag("header-injection")
     decoded = decoded.encode("utf-8", "replace").decode("utf-8")
-    return _clean(decoded)[: state.limits.max_header_chars]
+    return cut(_clean(decoded), state.limits.max_header_chars)
 
 
 def _walk(part: Message, depth: int, state: _State) -> None:
