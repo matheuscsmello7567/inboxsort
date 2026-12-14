@@ -87,7 +87,11 @@ def main(
         return 2
     store = DirectoryStore(args.out)
     for renderer in (MarkdownRenderer(), HtmlRenderer(), JsonRenderer()):
-        store.save(renderer.filename, renderer.render(report))
+        try:
+            store.save(renderer.filename, renderer.render(report))
+        except OSError:  # the OSError would print the full path
+            print(f"inboxsort: error: cannot write {renderer.filename}", file=err)
+            return 2
     return _summary(report, args, llm_calls, out)
 
 

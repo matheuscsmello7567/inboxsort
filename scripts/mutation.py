@@ -154,6 +154,13 @@ MUTATIONS = [
         "return path.is_symlink()",
     ),
     Mutation(
+        "M63",
+        "a report write error prints a traceback with the path",
+        "cli.py",
+        "except OSError:  # the OSError would print the full path",
+        "except ZeroDivisionError:",
+    ),
+    Mutation(
         "M2",
         "part count not capped",
         "mime.py",

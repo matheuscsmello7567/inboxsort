@@ -277,3 +277,12 @@ def test_message_ids_are_redacted_in_reports_and_console(tmp_path: Path) -> None
     for blob in blobs:
         for secret in ("joao.silva", "maria.souza", "11998765432"):
             assert secret not in blob
+
+
+def test_a_report_that_cannot_be_written_is_a_usage_error(tmp_path: Path) -> None:
+    out_dir = tmp_path / "private-folder" / "out"
+    (out_dir / "report.md").mkdir(parents=True)
+    code, _, err = _run([str(MAIL / "13-oi.eml"), "--out", str(out_dir)])
+    assert code == 2
+    assert "cannot write report.md" in err
+    assert "private-folder" not in err
