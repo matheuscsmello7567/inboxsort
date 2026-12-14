@@ -95,6 +95,7 @@ def parse_message(raw: bytes, message_id: str, limits: Limits = DEFAULT_LIMITS) 
     if len(raw) > limits.max_message_bytes:
         raw = raw[: limits.max_message_bytes]
         state.flag("truncated")
+    raw = _cap_header_block(raw, state)
     # The stdlib parser builds one object per part before _walk can count them, so a
     # 10 MiB message of a million tiny parts costs a minute and hundreds of MiB. Every
     # part starts with a "--boundary" line: too many of those and only headers are read.
@@ -132,11 +133,26 @@ def parse_message(raw: bytes, message_id: str, limits: Limits = DEFAULT_LIMITS) 
     )
 
 
+def _header_end(raw: bytes) -> int:
+    ends = [i for i in (raw.find(b"\r\n\r\n"), raw.find(b"\n\n")) if i >= 0]
+    return min(ends, default=len(raw))
+
+
+def _cap_header_block(raw: bytes, state: _State) -> bytes:
+    """A million header lines cost seconds to parse: keep the first _MAX_HEADER_BLOCK
+    bytes of headers (whole lines) and the body."""
+    end = _header_end(raw)
+    if end <= _MAX_HEADER_BLOCK:
+        return raw
+    state.flag("headers-capped")
+    keep = raw.rfind(b"\n", 0, _MAX_HEADER_BLOCK) + 1
+    return raw[:keep].rstrip(b"\r\n") + raw[end:]
+
+
 def _headers_only(raw: bytes) -> Message:
     # Only the header block: even in headersonly mode the parser splits the whole body
     # into lines.
-    ends = [i for i in (raw.find(b"\r\n\r\n"), raw.find(b"\n\n")) if i >= 0]
-    head = raw[: min(ends, default=_MAX_HEADER_BLOCK)][:_MAX_HEADER_BLOCK]
+    head = raw[: _header_end(raw)][:_MAX_HEADER_BLOCK]
     message = BytesHeaderParser(policy=compat32).parsebytes(head)
     message.set_payload("")
     return message

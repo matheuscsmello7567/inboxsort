@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+from typing import Any
 
 import pytest
 
@@ -326,3 +327,20 @@ def test_a_long_attachment_name_keeps_its_extension() -> None:
     name = parse_message(message, "m").attachments[0].filename
     assert len(name) <= 100
     assert name.endswith(".exe")
+
+
+def test_a_giant_header_block_is_capped_before_parsing(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[int] = []
+    original = mime.message_from_bytes  # type: ignore[attr-defined]
+
+    def spy(data: bytes, **kwargs: Any) -> Any:
+        seen.append(len(data))
+        return original(data, **kwargs)
+
+    monkeypatch.setattr(mime, "message_from_bytes", spy)
+    message = b"Subject: many\r\n" + b"X-A: b\r\n" * 150_000 + b"\r\nhello body\r\n"
+    email = parse_message(message, "m")
+    assert email.subject == "many"
+    assert "hello body" in email.text
+    assert "headers-capped" in email.defects
+    assert seen[0] < 300 * 1024
