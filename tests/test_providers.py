@@ -5,6 +5,7 @@ import pytest
 from inboxsort.llm import LlmSettings
 from inboxsort.ports import CompletionRequest, HttpReply, ProviderError
 from inboxsort.providers.anthropic import AnthropicProvider
+from inboxsort.providers.common import checked_json
 from inboxsort.providers.openai_compat import OpenAICompatProvider
 from tests.fakes import FakeTransport, anthropic_reply, openai_reply
 
@@ -100,3 +101,12 @@ def test_transport_errors_pass_through() -> None:
     wire = FakeTransport(ProviderError("timeout"))
     with pytest.raises(ProviderError, match="timeout"):
         AnthropicProvider(ANTHROPIC, "k", wire).complete(REQUEST)
+
+
+@pytest.mark.parametrize(
+    "body", [b"[" * 200_000, b'{"x": ' + b"9" * 5000 + b"}"], ids=["deep", "huge-int"]
+)
+def test_hostile_json_from_the_provider_is_a_bad_response(body: bytes) -> None:
+    with pytest.raises(ProviderError, match="bad_response") as caught:
+        checked_json(HttpReply(200, body))
+    assert caught.value.__suppress_context__
