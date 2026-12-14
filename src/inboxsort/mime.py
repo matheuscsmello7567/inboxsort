@@ -165,7 +165,9 @@ def _walk(part: Message, depth: int, state: _State) -> None:
         state.plain.append(_decode(part, state))
     elif kind == "text/html":
         parser = _HtmlText()
-        parser.feed(_decode(part, state))
+        # Markup is several times its text; past this the text cap cuts it anyway, and
+        # html.parser slows down on pathological input such as a run of "<".
+        parser.feed(_decode(part, state)[: state.limits.max_text_chars * 4])
         parser.close()
         state.html.append("".join(parser.chunks))
         for href in parser.hrefs:

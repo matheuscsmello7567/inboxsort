@@ -49,6 +49,13 @@ MUTATIONS = [
         "except ZeroDivisionError:",
     ),
     Mutation(
+        "M48",
+        "HTML not capped before html.parser (CPU)",
+        "mime.py",
+        "parser.feed(_decode(part, state)[: state.limits.max_text_chars * 4])",
+        "parser.feed(_decode(part, state))",
+    ),
+    Mutation(
         "M2",
         "part count not capped",
         "mime.py",
