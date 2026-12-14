@@ -277,3 +277,17 @@ def test_html_is_capped_before_the_html_parser_sees_it(monkeypatch: pytest.Monke
     parse_message(raw(body=body, content_type="text/html"), "m", Limits(max_text_chars=100))
     assert fed
     assert max(fed) <= 400
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        b"From: a@example.com\r\nSubject: =?utf-8?b?a?=\r\n\r\nhi\r\n",
+        b"From: a@example.com\r\nContent-Type: text/plain; charset=idna\r\n\r\nhi \xff\r\n",
+        b"From: a@example.com\r\nContent-Type: text/plain; charset=undefined\r\n\r\nhi\r\n",
+    ],
+)
+def test_hostile_encodings_never_raise(message: bytes) -> None:
+    email = parse_message(message, "m")
+    assert email.id == "m"
+    assert {"bad-header", "bad-charset"} & set(email.defects)

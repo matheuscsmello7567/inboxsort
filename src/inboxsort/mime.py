@@ -17,6 +17,7 @@ from __future__ import annotations
 import codecs
 import re
 from email import message_from_bytes
+from email.errors import HeaderParseError
 from email.header import decode_header, make_header
 from email.message import Message
 from email.parser import BytesHeaderParser
@@ -24,7 +25,7 @@ from email.policy import compat32
 from email.utils import parseaddr
 from html.parser import HTMLParser
 from pathlib import PurePosixPath, PureWindowsPath
-from typing import cast
+from typing import Any, cast
 
 from inboxsort.limits import DEFAULT_LIMITS, Limits
 from inboxsort.models import Attachment, Email
@@ -134,7 +135,8 @@ def _header(message: Message, name: str, state: _State) -> str:
     try:
         chunks = decode_header(value)
         decoded = str(make_header(chunks))
-    except (LookupError, UnicodeError, ValueError):
+    except (LookupError, UnicodeError, ValueError, HeaderParseError):
+        state.flag("bad-header")
         return _clean(value)[: state.limits.max_header_chars]
     for text, charset in chunks:
         # Only an encoded word can smuggle a CR or LF: folding is gone after decode_header.
@@ -152,7 +154,7 @@ def _walk(part: Message, depth: int, state: _State) -> None:
     if state.parts > state.limits.max_parts:
         state.flag("too-many-parts")
         return
-    payload = part.get_payload()
+    payload = _payload(part, state)
     if isinstance(payload, list):
         for child in payload:  # compat32: a multipart payload is a list of Message
             _walk(cast(Message, child), depth + 1, state)
@@ -191,13 +193,24 @@ def _attachment(part: Message, state: _State) -> None:
         raw_name = ""
     name = _clean(str(raw_name))
     name = PureWindowsPath(PurePosixPath(name).name).name[:100] or "unnamed"
-    payload = part.get_payload()
+    payload = _payload(part, state)
     size = len(payload) if isinstance(payload, str) else 0
     state.attachments.append(Attachment(name, _clean(part.get_content_type()), size))
 
 
+def _payload(part: Message, state: _State, *, decode: bool = False) -> Any:
+    """get_payload, which re-decodes 8-bit text with the declared charset and lets
+    UnicodeError out for charsets such as idna or undefined: retry as UTF-8."""
+    try:
+        return part.get_payload(decode=True) if decode else part.get_payload()
+    except (UnicodeError, LookupError):
+        state.flag("bad-charset")
+        part.set_param("charset", "utf-8")  # UTF-8 with "replace" cannot fail
+    return part.get_payload(decode=True) if decode else part.get_payload()
+
+
 def _decode(part: Message, state: _State) -> str:
-    data = part.get_payload(decode=True)
+    data = _payload(part, state, decode=True)
     body = data if isinstance(data, bytes) else b""
     charset = part.get_content_charset() or "utf-8"
     try:
@@ -206,7 +219,11 @@ def _decode(part: Message, state: _State) -> str:
     except (LookupError, ValueError):  # ValueError: a NUL in the name
         state.flag("bad-charset")
         charset = "utf-8"
-    return body.decode(charset, "replace")
+    try:
+        return body.decode(charset, "replace")
+    except (UnicodeError, LookupError):  # idna and undefined refuse "replace"
+        state.flag("bad-charset")
+        return body.decode("utf-8", "replace")
 
 
 def _collect_links(text: str, state: _State) -> None:

@@ -7,7 +7,7 @@ from dataclasses import replace
 
 from inboxsort.limits import Limits
 from inboxsort.mime import parse_message
-from inboxsort.models import Result
+from inboxsort.models import Email, Result
 from inboxsort.ports import Classifier
 from inboxsort.redact import redact
 from inboxsort.reply import suggest_reply
@@ -20,7 +20,10 @@ def sort_messages(
 ) -> list[Result]:
     results = []
     for message_id, raw in items:
-        email = parse_message(raw, message_id, limits)
+        try:
+            email = parse_message(raw, message_id, limits)
+        except Exception:
+            email = Email(message_id, "", "", "", "", defects=("parse-error",))
         classification = classifier.classify(email)
         reply = suggest_reply(email, classification) if replies else None
         results.append(

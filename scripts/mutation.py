@@ -56,6 +56,20 @@ MUTATIONS = [
         "parser.feed(_decode(part, state))",
     ),
     Mutation(
+        "M49",
+        "one unparseable message stops the whole run",
+        "service.py",
+        "except Exception:  # noqa: BLE001 - one message must never stop the others",
+        "except ZeroDivisionError:",
+    ),
+    Mutation(
+        "M50",
+        "charsets that refuse replace (idna, undefined) crash the parser",
+        "mime.py",
+        "    except (UnicodeError, LookupError):\n        state.flag(\"bad-charset\")\n        part.set_param",
+        "    except ZeroDivisionError:\n        state.flag(\"bad-charset\")\n        part.set_param",
+    ),
+    Mutation(
         "M2",
         "part count not capped",
         "mime.py",

@@ -250,3 +250,14 @@ def test_python_dash_m_runs_the_cli(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(SystemExit) as stop:
         runpy.run_module("inboxsort", run_name="__main__")
     assert stop.value.code == 0
+
+
+def test_one_hostile_message_does_not_stop_the_run(tmp_path: Path) -> None:
+    box = tmp_path / "box"
+    box.mkdir()
+    (box / "good.eml").write_bytes((MAIL / "13-oi.eml").read_bytes())
+    (box / "evil.eml").write_bytes(b"From: a@example.com\r\nSubject: =?utf-8?b?a?=\r\n\r\nhi\r\n")
+    code, out, _ = _run([str(box), "--out", str(tmp_path / "out")])
+    assert code == 0
+    assert "evil.eml" in out
+    assert "good.eml" in out
