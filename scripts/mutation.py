@@ -70,6 +70,13 @@ MUTATIONS = [
         "raise",
     ),
     Mutation(
+        "M51",
+        "hostile JSON from the provider crashes the run",
+        "providers/common.py",
+        "except (json.JSONDecodeError, UnicodeDecodeError, RecursionError, ValueError):",
+        "except (json.JSONDecodeError, UnicodeDecodeError):",
+    ),
+    Mutation(
         "M2",
         "part count not capped",
         "mime.py",

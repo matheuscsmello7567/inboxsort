@@ -23,8 +23,9 @@ def checked_json(reply: HttpReply) -> dict[str, Any]:
         raise ProviderError(f"http_{status}")
     try:
         data = json.loads(reply.body)
-    except (json.JSONDecodeError, UnicodeDecodeError) as error:
-        raise ProviderError("bad_response") from error
+    except (json.JSONDecodeError, UnicodeDecodeError, RecursionError, ValueError):
+        # RecursionError: "[[[[..."; ValueError: an integer past int_max_str_digits.
+        raise ProviderError("bad_response") from None
     if not isinstance(data, dict):
         raise ProviderError("bad_response")
     return data
