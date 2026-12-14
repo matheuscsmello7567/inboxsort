@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import tracemalloc
 from pathlib import Path
 
 import pytest
@@ -130,3 +131,23 @@ def test_symlinks_are_skipped_whatever_the_platform(
     (tmp_path / "real.eml").write_bytes(raw())
     monkeypatch.setattr(Path, "is_symlink", lambda self: self.name == "link.eml")
     assert _ids([tmp_path]) == ["real.eml"]
+
+
+def test_a_giant_single_line_is_read_in_bounded_chunks(tmp_path: Path) -> None:
+    path = tmp_path / "line.mbox"
+    with path.open("wb") as stream:
+        stream.write(b"From a@example.com Mon Dec 14 10:00:00 2026\nSubject: x\n\n")
+        stream.write(b"A" * (20 * 1024 * 1024) + b"\n")
+    tracemalloc.start()
+    items = list(iter_sources([path], Limits(max_message_bytes=1024 * 1024)))
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert len(items[0][1]) == 1024 * 1024 + 1
+    assert peak < 5 * 1024 * 1024
+
+
+def test_from_inside_a_long_line_is_not_a_separator(tmp_path: Path) -> None:
+    path = tmp_path / "x.mbox"
+    long_line = b"B" * (200 * 1024) + b"From not-a-separator\n"
+    path.write_bytes(_mbox("one") + b"From a@example.com Mon\n\n" + long_line)
+    assert _ids([path]) == ["x.mbox#1", "x.mbox#2"]

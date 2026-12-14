@@ -119,6 +119,13 @@ MUTATIONS = [
         "if False:",
     ),
     Mutation(
+        "M58",
+        "mbox lines read whole (a giant line fills memory)",
+        "sources.py",
+        "while chunk := stream.readline(_CHUNK):",
+        "while chunk := stream.readline():",
+    ),
+    Mutation(
         "M2",
         "part count not capped",
         "mime.py",

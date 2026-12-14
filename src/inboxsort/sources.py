@@ -14,6 +14,7 @@ from typing import BinaryIO
 from inboxsort.limits import Limits
 
 _FROM = b"From "
+_CHUNK = 64 * 1024
 
 
 class SourceError(ValueError):
@@ -58,11 +59,15 @@ def _file(path: Path, name: str, limits: Limits) -> Iterator[tuple[str, bytes]]:
 
 
 def _mbox(stream: BinaryIO, name: str, cap: int) -> Iterator[tuple[str, bytes]]:
+    """Splits on "From " lines. Reads at most _CHUNK bytes at a time, so a giant line
+    never sits in memory whole; only a chunk at the start of a line can be a separator."""
     number = 0
     current: list[bytes] | None = None
     size = 0
-    for line in stream:
-        if line.startswith(_FROM):
+    at_line_start = True
+    while chunk := stream.readline(_CHUNK):
+        starts_line, at_line_start = at_line_start, chunk.endswith(b"\n")
+        if starts_line and chunk.startswith(_FROM):
             if current is not None:
                 number += 1
                 yield f"{name}#{number}", _finish(current, cap)
@@ -70,13 +75,14 @@ def _mbox(stream: BinaryIO, name: str, cap: int) -> Iterator[tuple[str, bytes]]:
             continue
         if current is None or size > cap:
             continue
-        kept = line[1:] if line.startswith(b">") and line.lstrip(b">").startswith(_FROM) else line
-        current.append(kept)
-        size += len(kept)
+        if starts_line and chunk.startswith(b">") and chunk.lstrip(b">").startswith(_FROM):
+            chunk = chunk[1:]
+        current.append(chunk)
+        size += len(chunk)
     if current is not None:
         number += 1
         yield f"{name}#{number}", _finish(current, cap)
 
 
-def _finish(lines: list[bytes], cap: int) -> bytes:
-    return b"".join(lines)[:cap]
+def _finish(chunks: list[bytes], cap: int) -> bytes:
+    return b"".join(chunks)[:cap]
