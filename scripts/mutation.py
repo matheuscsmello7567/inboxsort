@@ -346,15 +346,15 @@ MUTATIONS = [
         "M24",
         "prompt: nonce not checked against the message",
         "llm.py",
-        "if nonce in email.subject or nonce in raw_body:",
+        "if nonce in email.subject or nonce in email.text:",
         "if False:",
     ),
     Mutation(
         "M25",
         "prompt: message sent unredacted",
         "llm.py",
-        "body = redact(raw_body)[:MAX_BODY_CHARS]",
-        "body = raw_body[:MAX_BODY_CHARS]",
+        "body = redact(email.text)[:MAX_BODY_CHARS]",
+        "body = email.text[:MAX_BODY_CHARS]",
     ),
     Mutation(
         "M26",
@@ -374,7 +374,7 @@ MUTATIONS = [
         "M28",
         "verdict: reply with a link kept",
         "llm.py",
-        "if _UNSAFE_REPLY.search(cleaned):",
+        "if _unsafe_reply(cleaned):",
         "if False:",
     ),
     Mutation(
@@ -542,6 +542,9 @@ def main() -> int:
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     chosen = [m for m in MUTATIONS if not args.ids or m.id in args.ids]
+    stale = [m.id for m in chosen if (SRC / m.file).read_text("utf-8").count(m.old) != 1]
+    if stale:  # check every anchor before the long run, not halfway through it
+        raise SystemExit(f"the text to mutate must occur exactly once: {', '.join(stale)}")
     rows = []
     killed = 0
     for mutation in chosen:
